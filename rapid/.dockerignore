@@ -2,5 +2,6 @@
 !engine.py
 !serverless/
 !serverless/handler.py
+!serverless/models.py
 !workflows/
 !workflows/workflow_api.json

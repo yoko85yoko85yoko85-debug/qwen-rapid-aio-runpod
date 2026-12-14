@@ -3,15 +3,10 @@ from pathlib import Path
 import requests, runpod
 from engine import comfy
 root=Path('/opt/ComfyUI')
-models=Path('/runpod-volume/rapid/models')
-for sub in ('unet','vae','text_encoders'):
-    if not (models/sub).is_dir():
-        raise RuntimeError('Missing model directory '+str(models/sub))
-# Use the volume as the model root so filenames match those on a Pod.
-config=Path('/rapid/paths.yaml')
-config.write_text(f'rapid:\n  base_path: {models}\n  diffusion_models: unet\n  vae: vae\n  text_encoders: text_encoders\n')
+# Use the worker's local disk. ComfyUI discovers its own model directories.
+subprocess.run([sys.executable, '-u', str(Path(__file__).with_name('models.py')), str(root)], check=True)
 proc=subprocess.Popen([sys.executable,'main.py','--listen','127.0.0.1','--port','8188',
-    '--disable-metadata','--extra-model-paths-config',str(config)],cwd=root)
+    '--disable-metadata'],cwd=root)
 url='http://127.0.0.1:8188'
 for _ in range(240):
     if proc.poll() is not None:

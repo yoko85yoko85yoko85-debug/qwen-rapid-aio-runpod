@@ -45,24 +45,11 @@ ssh -N -L 8188:127.0.0.1:8188 -p PORT root@HOST
 
 ## 3. Serverless
 
-1. Network Volumeに空き35GB以上を用意し、同一データセンターの準備用Podにマウントします。Podでのマウント先が /workspace の場合、rapid フォルダをPodにコピーし、その中で次を実行します。
-
-   ```bash
-   python3 serverless/models.py /workspace/rapid
-   ```
-
-   約26.6GBのモデル3点をダウンロードし、SHA256を検証します。中断時は再実行できます。専用ディレクトリを使用してください。同名で内容の違うファイルは置き換えられます。完了したら準備用Podを停止できます。
-
-2. Dockerが動くPCで、rapid フォルダからビルドします。YOUR_ACCOUNTを自分のDocker Hubアカウントに置き換えます。初回は非公開リポジトリを推奨します。
-
-   ```bash
-   docker login
-   docker buildx build --platform linux/amd64 -f serverless/Dockerfile -t YOUR_ACCOUNT/rapid-worker:v1 --push .
-   ```
-
-3. RunPodでQueueベースのServerless Endpointを作り、そのイメージを指定します。非公開の場合はレジストリ認証も設定します。同じNetwork Volumeを /runpod-volume に接続し、/runpod-volume/rapid/models の下に unet、text_encoders、vae が見えるようにします。起動コマンドはイメージ既定のままにします。
-4. 初期候補はVRAM 48GB、Active Workers 0、Max Workers 1、Idle Timeout 30秒、実行タイムアウト1500秒、ワーカー内同時実行数1です。GPU・ストレージの料金とリージョンを確認してください。初回起動には時間がかかります。
-5. Endpoint IDと対象を絞ったRunPod APIキーを手順1で設定し、Serverlessを選びます。最初は画像1枚、出力1枚、6ステップで確認します。失敗時はRunPodのログ、モデルの配置、GPUメモリを確認してください。通信が切れてもジョブが継続する場合があるため再送前に状態を確認してください。
+1. RunPod Serverless で GitHub からこのリポジトリを選択します。Branch は main、Dockerfile path は /rapid/serverless/Dockerfile、Build context は /rapid、Queue を選びます。
+2. Network volumes と Global volume はどちらも未選択。Container disk は60GB、GPU は48GBを1台、Active workers 0、Max workers 1。起動コマンドは空欄です。
+3. Initialization timeout は1200秒を目安にします。Execution timeout は1500秒、Idle timeout は連続利用なら60秒、単発なら5秒が目安です。
+4. ワーカー起動時に Hugging Face から約26.6GBを一時ディスクへ自動取得し、SHA256を検証します。外部通信が必要です。ワーカーが破棄されると次回は再取得となり、起動中とアイドル中も料金が発生します。取得が遅い場合はログとタイムアウトを確認してください。
+5. デプロイ後、アプリの接続設定で Serverless を選び、Endpoint ID と対象を絞った API キーを入力します。接続確認は API の応答を確認するだけです。最初は画像1枚、出力1枚、6ステップで確認してください。
 
 ## 動作確認と注意
 
