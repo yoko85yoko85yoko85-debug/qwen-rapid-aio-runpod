@@ -1,5 +1,7 @@
 # Qwen Rapid AIO NSFW v19 Pod installer
 
+[Rapid Studio（日本語アプリ・Pod／Serverless 対応）の設定手順](rapid/README.md)
+
 Standalone RunPod installer for Phr00t's
 Qwen-Image-Edit-Rapid-AIO NSFW v19 (GGUF Q6_K, Novice25
 conversion) with the Comfy-Org Qwen2.5-VL fp8 text encoder and
