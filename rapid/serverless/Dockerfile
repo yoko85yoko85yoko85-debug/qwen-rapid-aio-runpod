@@ -1,8 +1,8 @@
 # Qwen-Image-Edit Rapid AIO NSFW v19 (GGUF Q6_K) RunPod Serverless worker.
 # Models are baked into the image (~26.6 GB), so cold starts only pay
 # ComfyUI startup + model load: no per-worker download, no network volume.
-# Build context is the rapid/ directory; Dockerfile path is
-# /rapid/serverless/Dockerfile.
+# Build context is the REPO ROOT (COPY paths are root-relative).
+# The same Dockerfile also lives at the repo root; use either path.
 FROM pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -33,10 +33,10 @@ WORKDIR /rapid
 
 # Model files (SHA256-verified). Kept before the handler copy so handler
 # changes do not invalidate this layer when build cache is available.
-COPY serverless/models.py /rapid/models.py
+COPY rapid/serverless/models.py /rapid/models.py
 RUN python /rapid/models.py /opt/ComfyUI
 
-COPY serverless/handler.py /rapid/handler.py
+COPY rapid/serverless/handler.py /rapid/handler.py
 RUN python -m py_compile /rapid/handler.py /rapid/models.py
 
 ENV PYTHONUNBUFFERED=1

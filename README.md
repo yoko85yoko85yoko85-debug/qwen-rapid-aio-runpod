@@ -38,7 +38,7 @@ Serverless worker with the same model baked into the image (headless
 ComfyUI, metadata disabled), compatible with the Rapid Studio app.
 Deploy via RunPod console: Serverless → New Endpoint → Import Git
 Repository → this repo, branch `main`, Dockerfile path
-`/rapid/serverless/Dockerfile`, build context `/rapid`.
+`/Dockerfile`, build context `/` (repo root).
 Recommended endpoint settings: 24 GB+ GPU, max workers 1, active
 workers 0, idle timeout 5-60s, execution timeout 900s+, container
 disk 60 GB. No network volume or env vars needed.

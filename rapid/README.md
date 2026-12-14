@@ -45,7 +45,7 @@ ssh -N -L 8188:127.0.0.1:8188 -p PORT root@HOST
 
 ## 3. Serverless
 
-1. RunPod Serverless で GitHub からこのリポジトリを選択します。Branch は main、Dockerfile path は /rapid/serverless/Dockerfile、Build context は /rapid、Queue を選びます。
+1. RunPod Serverless で GitHub からこのリポジトリを選択します。Branch は main、Dockerfile path は /Dockerfile、Build context は /（リポジトリ直下）、Queue を選びます。
 2. Network volumes と Global volume はどちらも未選択。Container disk は60GB、GPU は24GB以上を1台、Active workers 0、Max workers 1。起動コマンドは空欄です。
 3. Initialization timeout は600秒を目安にします。Execution timeout は900秒以上、Idle timeout は連続利用なら60秒、単発なら5秒が目安です。
 4. モデル約26.6GBはビルド時にSHA256検証してイメージへ焼き込みます。初回ビルドは長め（モデル取得＋イメージ約35GB）ですが、ワーカー起動時の再ダウンロードはありません。コールドスタートはComfyUI起動とモデル読み込みのみです。
