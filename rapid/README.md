@@ -46,14 +46,14 @@ ssh -N -L 8188:127.0.0.1:8188 -p PORT root@HOST
 ## 3. Serverless
 
 1. RunPod Serverless で GitHub からこのリポジトリを選択します。Branch は main、Dockerfile path は /rapid/serverless/Dockerfile、Build context は /rapid、Queue を選びます。
-2. Network volumes と Global volume はどちらも未選択。Container disk は60GB、GPU は48GBを1台、Active workers 0、Max workers 1。起動コマンドは空欄です。
-3. Initialization timeout は1200秒を目安にします。Execution timeout は1500秒、Idle timeout は連続利用なら60秒、単発なら5秒が目安です。
-4. ワーカー起動時に Hugging Face から約26.6GBを一時ディスクへ自動取得し、SHA256を検証します。外部通信が必要です。ワーカーが破棄されると次回は再取得となり、起動中とアイドル中も料金が発生します。取得が遅い場合はログとタイムアウトを確認してください。
+2. Network volumes と Global volume はどちらも未選択。Container disk は60GB、GPU は24GB以上を1台、Active workers 0、Max workers 1。起動コマンドは空欄です。
+3. Initialization timeout は600秒を目安にします。Execution timeout は900秒以上、Idle timeout は連続利用なら60秒、単発なら5秒が目安です。
+4. モデル約26.6GBはビルド時にSHA256検証してイメージへ焼き込みます。初回ビルドは長め（モデル取得＋イメージ約35GB）ですが、ワーカー起動時の再ダウンロードはありません。コールドスタートはComfyUI起動とモデル読み込みのみです。
 5. デプロイ後、アプリの接続設定で Serverless を選び、Endpoint ID と対象を絞った API キーを入力します。接続確認は API の応答を確認するだけです。最初は画像1枚、出力1枚、6ステップで確認してください。
 
 ## 動作確認と注意
 
 - python test_studio.py で模擬APIを使ったテストを実行できます。
-- ワーカーはビルド時のComfyUIとComfyUI-GGUFを取得します。実機で動作確認後はイメージのダイジェストを固定してください。
+- ワーカーのComfyUIとComfyUI-GGUFはコミット固定です。
 - 画像と指示は選択した処理先に送信されます。Serverlessのジョブ履歴にはサービス側の保持条件が適用されます。アプリが返すPNGはメタデータを除いて再保存します。
 - 元プロジェクト https://github.com/yoko85yoko85yoko85-debug/qwen-rapid-aio-runpod の install.sh からモデル取得部分を抽出しました。利用・再配布前に元プロジェクト、モデル、依存ソフトの利用条件を確認してください。

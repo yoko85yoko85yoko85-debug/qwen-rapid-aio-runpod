@@ -13,8 +13,9 @@
 #
 # Optional env:
 #   QWEN_RAPID_PORT=8188              listen port (proxy-aware on 8188)
-#   QWEN_RAPID_DISABLE_METADATA=1     start with --disable-metadata so
-#                                     saved PNGs carry no prompt/workflow
+#   Metadata is disabled by default (--disable-metadata), so saved
+#   PNGs carry no prompt/workflow. Set QWEN_RAPID_DISABLE_METADATA=0
+#   to embed prompt/workflow metadata instead.
 #   QWEN_RAPID_NO_START=1             install only, do not start ComfyUI
 set -euo pipefail
 
@@ -316,8 +317,8 @@ def build(image_count):
         ["入力画像をアップロードして、編集指示を英語で書いて実行。\n"
          "ステップは4〜8（既定6）、CFGは1のまま。\n"
          "サンプラーは er_sde / beta か euler_ancestral / beta が作者推奨。\n"
-         "保存PNGにはプロンプトとワークフローがメタデータとして入ります。"
-         "入れたくない場合は QWEN_RAPID_DISABLE_METADATA=1 で再起動。"])
+         "保存PNGのメタデータ（プロンプト/ワークフロー）は既定で無効です。"
+         "入れたい場合だけ QWEN_RAPID_DISABLE_METADATA=0 で再起動。"])
 
     link(unet, 0, shift, "model", "MODEL")
     link(shift, 0, cfgnorm, "model", "MODEL")
@@ -527,7 +528,7 @@ PORT_CHECK
 read -r LISTEN_HOST PORT <<< "$endpoint"
 
 EXTRA_ARGS=()
-if [[ "${QWEN_RAPID_DISABLE_METADATA:-0}" == 1 ]]; then
+if [[ "${QWEN_RAPID_DISABLE_METADATA:-1}" != 0 ]]; then
     EXTRA_ARGS+=(--disable-metadata)
     echo "Metadata saving disabled: output PNGs carry no prompt/workflow."
 fi
